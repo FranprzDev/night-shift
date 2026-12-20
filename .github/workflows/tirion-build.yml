@@ -26,6 +26,8 @@ jobs:
         with:
           node-version: "22"
       - name: Start a local model for Tirion
+        env:
+          MODEL_NAME: ${{ inputs.model }}
         run: |
           set -euo pipefail
           curl -fsSL --proto '=https' --tlsv1.2 https://ollama.com/install.sh -o /tmp/ollama-install.sh
@@ -36,7 +38,7 @@ jobs:
             curl -sf http://127.0.0.1:11434/api/tags >/dev/null && break
             sleep 2
           done
-          ollama pull "${{ inputs.model }}"
+          ollama pull "$MODEL_NAME"
       - name: Install Tirion
         run: |
           set -euo pipefail

@@ -1,6 +1,7 @@
 // One line per step, timestamped, appended to runs/night-shift.log.
 // The log is the evidence that the crew ran on its own: every line carries the time it happened.
-// Anything that looks like a credential is redacted before it reaches the file.
+// Anything that looks like a credential is redacted before it reaches the file, and the
+// console only ever sees the step name, never the payload.
 import { appendFileSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { config } from "./config.mjs";
@@ -18,12 +19,16 @@ export function redact(value, depth = 0) {
   return clean;
 }
 
-export function log(level, message, extra) {
+/** The line that goes to the file: timestamp, level, step and the redacted payload. */
+export function formatLine(level, message, extra) {
   const tail = extra === undefined ? "" : " " + JSON.stringify(redact(extra));
-  const line = new Date().toISOString() + " " + level.padEnd(5) + " " + message + tail;
+  return new Date().toISOString() + " " + level.padEnd(5) + " " + message + tail;
+}
+
+export function log(level, message, extra) {
+  const line = formatLine(level, message, extra);
   mkdirSync(dirname(config.paths.log), { recursive: true });
   appendFileSync(config.paths.log, line + "\n");
-  console.log(line);
   return line;
 }
 

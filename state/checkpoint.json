@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "startedAt": "2026-12-20T17:36:30.463Z",
+  "cycle": 10,
+  "processed": [
+    10,
+    9,
+    8,
+    7,
+    6,
+    5,
+    4,
+    3,
+    2,
+    1
+  ],
+  "inFlight": null,
+  "lastRunAt": "2026-12-20T20:38:01.460Z",
+  "resumed": 0,
+  "handled": [
+    {
+      "number": 10,
+      "title": "The triager never sees the labels a human already put on the issue",
+      "type": "feature",
+      "priority": "P3",
+      "labels": [
+        "feature",
+        "p3",
+        "labels",
+        "improvement"
+      ],
+      "at": "2026-12-20T17:36:43.490Z"
+    },
+    {
+      "number": 9,
+      "title": "The workflow cannot be tried without touching real issues",
+      "type": "feature",
+      "priority": "P3",
+      "labels": [
+        "feature",
+        "p3",
+        "workflow",
+        "dry-run"
+      ],
+      "at": "2026-12-20T17:36:49.583Z"
+    },
+    {
+      "number": 8,
+      "title": "The comment body is hardcoded in English",
+      "type": "feature",
+      "priority": "P3",
+      "labels": [
+        "feature",
+        "p3",
+        "translation",
+        "triage"
+      ],
+      "at": "2026-12-20T17:36:55.427Z"
+    },
+    {
+      "number": 7,
+      "title": "Cycle timing drifts when a cycle takes longer than expected",
+      "type": "bug",
+      "priority": "P2",
+      "labels": [
+        "bug",
+        "p2"
+      ],
+      "at": "2026-12-20T17:57:07.359Z"
+    },
+    {
+      "number": 6,
+      "title": "There is no way to see the state without starting a shift",
+      "type": "feature",
+      "priority": "P2",
+      "labels": [
+        "feature",
+        "p2",
+        "status",
+        "shift"
+      ],
+      "at": "2026-12-20T17:57:15.177Z"
+    },
+    {
+      "number": 5,
+      "title": "The morning report drops the issues the crew could not handle",
+      "type": "bug",
+      "priority": "P2",
+      "labels": [
+        "bug",
+        "p2",
+        "report"
+      ],
+      "at": "2026-12-20T17:57:21.228Z"
+    },
+    {
+      "number": 4,
+      "title": "An issue the model cannot read is retried every cycle forever",
+      "type": "bug",
+      "priority": "P2",
+      "labels": [
+        "bug",
+        "p2",
+        "retry",
+        "processing"
+      ],
+      "at": "2026-12-20T18:17:34.254Z"
+    },
+    {
+      "number": 3,
+      "title": "The run log is never rotated",
+      "type": "feature",
+      "priority": "P2",
+      "labels": [
+        "feature",
+        "p2",
+        "log-rotation"
+      ],
+      "at": "2026-12-20T18:17:40.198Z"
+    },
+    {
+      "number": 2,
+      "title": "Labels the crew creates have no colour or description",
+      "type": "feature",
+      "priority": "P3",
+      "labels": [
+        "feature",
+        "p3"
+      ],
+      "at": "2026-12-20T18:17:45.624Z"
+    },
+    {
+      "number": 1,
+      "title": "A rate-limited GitHub call kills the rest of the cycle",
+      "type": "bug",
+      "priority": "P2",
+      "labels": [
+        "bug",
+        "p2",
+        "workaround"
+      ],
+      "at": "2026-12-20T18:37:58.574Z"
+    }
+  ]
+}

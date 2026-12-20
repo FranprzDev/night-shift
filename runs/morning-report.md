@@ -1,0 +1,4 @@
+- Agents handled 10 issues.
+- Feature requests: labels feature (P3), workflow dry-run (P3), translation/triage (P3), status visibility (P2), log-rotation (P2), colour and description for labels (P3).
+- Bugs: cycle timing drift (P2), retry issues (P2), GitHub rate-limit handling (P2).
+- No issues requiring human intervention were noted.

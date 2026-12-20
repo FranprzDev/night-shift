@@ -1,0 +1,64 @@
+name: Build with Tirion
+
+# Tirion writes the project from the spec with a local model, on its own branch.
+# The session transcript is kept as the evidence of the build.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Start a local model for Tirion
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          nohup ollama serve > /tmp/ollama.log 2>&1 &
+          for i in $(seq 1 45); do
+            curl -sf http://127.0.0.1:11434/api/tags >/dev/null && break
+            sleep 2
+          done
+          ollama pull qwen2.5-coder:7b
+      - name: Install Tirion
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/tirioncode/tirion/main/install.sh | sh -s -- --no-app
+          export PATH="$HOME/.local/bin:$PATH"
+          tirion --version
+      - name: Point Tirion at the local model
+        run: |
+          cat > tirion-settings.toml <<'TOML'
+          [provider_profiles.ollama]
+          authentication = { primary = { source = "none" } }
+          base_url = "http://localhost:11434/api"
+
+          [model_profiles.local]
+          provider_profile = "ollama"
+          base_model = "qwen2.5-coder:7b"
+
+          [roles]
+          build = "local"
+          TOML
+      - name: Let Tirion build it
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          mkdir -p runs
+          tirion --prompt "$(cat .night-shift/spec.md)" --prompt-permission-mode fail-on-ask 2>&1 | tee runs/tirion-session.log
+        continue-on-error: true
+      - name: Keep the transcript and what Tirion wrote
+        run: |
+          git config user.name "FranprzDev"
+          git config user.email "franciscoperezdeveloper@gmail.com"
+          git add -A
+          git commit -m "tirion: build the crew from the spec" || echo "nothing new to commit"
+          git push || echo "nothing to push"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tirion-session
+          path: runs/tirion-session.log

@@ -56,7 +56,17 @@ jobs:
           git config user.email "franciscoperezdeveloper@gmail.com"
           git add state runs
           git commit -m "run: first half finished $(date -u +%FT%TZ)" || echo "nothing new to commit"
-          git push
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin main && git push && break
+            sleep 5
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: night-shift-log-first-half
+          path: |
+            runs/
+            state/
 
   second-half:
     needs: first-half
@@ -89,4 +99,14 @@ jobs:
           git config user.email "franciscoperezdeveloper@gmail.com"
           git add state runs
           git commit -m "run: second half finished $(date -u +%FT%TZ)" || echo "nothing new to commit"
-          git push
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin main && git push && break
+            sleep 5
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: night-shift-log-second-half
+          path: |
+            runs/
+            state/

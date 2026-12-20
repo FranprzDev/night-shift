@@ -1,0 +1,80 @@
+name: Build with Tirion
+
+# Tirion writes the project from the spec with a local model, on its own branch.
+# The session transcript is kept as the evidence of the build.
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: Ollama model Tirion builds with
+        default: "qwen3:8b"
+
+permissions:
+  contents: write
+
+env:
+  TIRION_INSTALLER_SHA256: 1ea60f9dd00cc6401eb2dc081fb68b575a24ca1bbd54aabc2fa09ffa2220700f
+  OLLAMA_INSTALLER_SHA256: 17659c2456c9e65a3b11056b76da51774911cb822f47bf44f7f3ecc0c40528a8
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Start a local model for Tirion
+        run: |
+          set -euo pipefail
+          curl -fsSL --proto '=https' --tlsv1.2 https://ollama.com/install.sh -o /tmp/ollama-install.sh
+          echo "${OLLAMA_INSTALLER_SHA256}  /tmp/ollama-install.sh" | sha256sum -c -
+          sh /tmp/ollama-install.sh
+          nohup ollama serve > /tmp/ollama.log 2>&1 &
+          for i in $(seq 1 45); do
+            curl -sf http://127.0.0.1:11434/api/tags >/dev/null && break
+            sleep 2
+          done
+          ollama pull "${{ inputs.model }}"
+      - name: Install Tirion
+        run: |
+          set -euo pipefail
+          curl -fsSL --proto '=https' --tlsv1.2 https://raw.githubusercontent.com/tirioncode/tirion/main/install.sh -o /tmp/tirion-install.sh
+          echo "${TIRION_INSTALLER_SHA256}  /tmp/tirion-install.sh" | sha256sum -c -
+          sh /tmp/tirion-install.sh --no-app
+          "$HOME/.local/bin/tirion" --version
+      - name: Point Tirion at the local model
+        run: |
+          mkdir -p "$HOME/.tirion/config"
+          cat > "$HOME/.tirion/config/user-settings.toml" <<'TOML'
+          [provider_profiles.ollama]
+          authentication = { primary = { source = "none" } }
+          base_url = "http://localhost:11434/api"
+
+          [model_profiles.local]
+          provider_profile = "ollama"
+          base_model = "qwen3:8b"
+
+          [roles]
+          build = "local"
+          TOML
+          export PATH="$HOME/.local/bin:$PATH"
+          tirion config validate
+      - name: Let Tirion build it
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          mkdir -p runs
+          tirion --prompt "$(cat .night-shift/spec.md)" 2>&1 | tee runs/tirion-session.log
+        continue-on-error: true
+      - name: Keep the transcript and what Tirion wrote
+        run: |
+          git config user.name "FranprzDev"
+          git config user.email "franciscoperezdeveloper@gmail.com"
+          git add -A
+          git commit -m "tirion: build the crew from the spec" || echo "nothing new to commit"
+          git push || echo "nothing to push"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tirion-session
+          path: runs/tirion-session.log

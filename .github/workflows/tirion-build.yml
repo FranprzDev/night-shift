@@ -4,9 +4,17 @@ name: Build with Tirion
 # The session transcript is kept as the evidence of the build.
 on:
   workflow_dispatch:
+    inputs:
+      model:
+        description: Ollama model Tirion builds with
+        default: "qwen3:8b"
 
 permissions:
   contents: write
+
+env:
+  TIRION_INSTALLER_SHA256: 1ea60f9dd00cc6401eb2dc081fb68b575a24ca1bbd54aabc2fa09ffa2220700f
+  OLLAMA_INSTALLER_SHA256: 17659c2456c9e65a3b11056b76da51774911cb822f47bf44f7f3ecc0c40528a8
 
 jobs:
   build:
@@ -19,18 +27,23 @@ jobs:
           node-version: "22"
       - name: Start a local model for Tirion
         run: |
-          curl -fsSL https://ollama.com/install.sh | sh
+          set -euo pipefail
+          curl -fsSL --proto '=https' --tlsv1.2 https://ollama.com/install.sh -o /tmp/ollama-install.sh
+          echo "${OLLAMA_INSTALLER_SHA256}  /tmp/ollama-install.sh" | sha256sum -c -
+          sh /tmp/ollama-install.sh
           nohup ollama serve > /tmp/ollama.log 2>&1 &
           for i in $(seq 1 45); do
             curl -sf http://127.0.0.1:11434/api/tags >/dev/null && break
             sleep 2
           done
-          ollama pull qwen2.5-coder:7b
+          ollama pull "${{ inputs.model }}"
       - name: Install Tirion
         run: |
-          curl -fsSL https://raw.githubusercontent.com/tirioncode/tirion/main/install.sh | sh -s -- --no-app
-          export PATH="$HOME/.local/bin:$PATH"
-          tirion --version
+          set -euo pipefail
+          curl -fsSL --proto '=https' --tlsv1.2 https://raw.githubusercontent.com/tirioncode/tirion/main/install.sh -o /tmp/tirion-install.sh
+          echo "${TIRION_INSTALLER_SHA256}  /tmp/tirion-install.sh" | sha256sum -c -
+          sh /tmp/tirion-install.sh --no-app
+          "$HOME/.local/bin/tirion" --version
       - name: Point Tirion at the local model
         run: |
           mkdir -p "$HOME/.tirion/config"
@@ -41,7 +54,7 @@ jobs:
 
           [model_profiles.local]
           provider_profile = "ollama"
-          base_model = "qwen2.5-coder:7b"
+          base_model = "qwen3:8b"
 
           [roles]
           build = "local"
@@ -52,7 +65,7 @@ jobs:
         run: |
           export PATH="$HOME/.local/bin:$PATH"
           mkdir -p runs
-          tirion --prompt "$(cat .night-shift/spec.md)" --prompt-permission-mode fail-on-ask 2>&1 | tee runs/tirion-session.log
+          tirion --prompt "$(cat .night-shift/spec.md)" 2>&1 | tee runs/tirion-session.log
         continue-on-error: true
       - name: Keep the transcript and what Tirion wrote
         run: |

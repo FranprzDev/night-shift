@@ -1,13 +1,28 @@
 // One line per step, timestamped, appended to runs/night-shift.log.
 // The log is the evidence that the crew ran on its own: every line carries the time it happened.
+// Anything that looks like a credential is redacted before it reaches the file.
 import { appendFileSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { config } from "./config.mjs";
 
+const SECRET_KEY = /token|secret|password|passwd|api[-_]?key|authorization|cookie/i;
+
+export function redact(value, depth = 0) {
+  if (value === null || typeof value !== "object") return value;
+  if (depth > 4) return "[too deep]";
+  if (Array.isArray(value)) return value.map((item) => redact(item, depth + 1));
+  const clean = {};
+  for (const [key, item] of Object.entries(value)) {
+    clean[key] = SECRET_KEY.test(key) ? "[redacted]" : redact(item, depth + 1);
+  }
+  return clean;
+}
+
 export function log(level, message, extra) {
-  const line = `${new Date().toISOString()} ${level.padEnd(5)} ${message}${extra ? ` ${JSON.stringify(extra)}` : ""}`;
+  const tail = extra === undefined ? "" : " " + JSON.stringify(redact(extra));
+  const line = new Date().toISOString() + " " + level.padEnd(5) + " " + message + tail;
   mkdirSync(dirname(config.paths.log), { recursive: true });
-  appendFileSync(config.paths.log, `${line}\n`);
+  appendFileSync(config.paths.log, line + "\n");
   console.log(line);
   return line;
 }

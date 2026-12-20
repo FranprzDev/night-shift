@@ -13,10 +13,6 @@ on:
         description: Minutes between cycles
         default: "20"
 
-permissions:
-  contents: write
-  issues: write
-
 concurrency:
   group: night-shift
   cancel-in-progress: false
@@ -24,11 +20,16 @@ concurrency:
 env:
   OMEGA_MODEL: ollama:qwen2.5:7b
   OLLAMA_HOST: 127.0.0.1:11434
+  # The installer is fetched over HTTPS and checked against this hash before it runs.
+  OLLAMA_INSTALLER_SHA256: 17659c2456c9e65a3b11056b76da51774911cb822f47bf44f7f3ecc0c40528a8
 
 jobs:
   first-half:
     runs-on: ubuntu-latest
     timeout-minutes: 240
+    permissions:
+      contents: write
+      issues: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -36,14 +37,17 @@ jobs:
           node-version: "22"
       - name: Start a local model
         run: |
-          curl -fsSL https://ollama.com/install.sh | sh
+          set -euo pipefail
+          curl -fsSL --proto '=https' --tlsv1.2 https://ollama.com/install.sh -o /tmp/ollama-install.sh
+          echo "${OLLAMA_INSTALLER_SHA256}  /tmp/ollama-install.sh" | sha256sum -c -
+          sh /tmp/ollama-install.sh
           nohup ollama serve > /tmp/ollama.log 2>&1 &
           for i in $(seq 1 45); do
             curl -sf http://127.0.0.1:11434/api/tags >/dev/null && break
             sleep 2
           done
           ollama pull qwen2.5:7b
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - name: Run the crew
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -72,6 +76,9 @@ jobs:
     needs: first-half
     runs-on: ubuntu-latest
     timeout-minutes: 240
+    permissions:
+      contents: write
+      issues: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -79,14 +86,17 @@ jobs:
           node-version: "22"
       - name: Start a local model
         run: |
-          curl -fsSL https://ollama.com/install.sh | sh
+          set -euo pipefail
+          curl -fsSL --proto '=https' --tlsv1.2 https://ollama.com/install.sh -o /tmp/ollama-install.sh
+          echo "${OLLAMA_INSTALLER_SHA256}  /tmp/ollama-install.sh" | sha256sum -c -
+          sh /tmp/ollama-install.sh
           nohup ollama serve > /tmp/ollama.log 2>&1 &
           for i in $(seq 1 45); do
             curl -sf http://127.0.0.1:11434/api/tags >/dev/null && break
             sleep 2
           done
           ollama pull qwen2.5:7b
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - name: Run the crew
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

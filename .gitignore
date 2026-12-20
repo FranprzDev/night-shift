@@ -1,0 +1,5 @@
+node_modules/
+.omega/
+.env
+*.tmp
+runs/tirion-session.log

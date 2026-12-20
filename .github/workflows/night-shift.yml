@@ -1,0 +1,92 @@
+name: Night Shift
+
+# The unattended run. Each job starts the crew with no one watching, and commits the
+# timestamped log and the checkpoint when it ends. The second job picks up where the
+# first one stopped, which is the same resume a crashed process does.
+on:
+  workflow_dispatch:
+    inputs:
+      hours:
+        description: Hours this job runs
+        default: "3.1"
+      cycle_minutes:
+        description: Minutes between cycles
+        default: "20"
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: night-shift
+  cancel-in-progress: false
+
+env:
+  OMEGA_MODEL: ollama:qwen2.5:7b
+  OLLAMA_HOST: 127.0.0.1:11434
+
+jobs:
+  first-half:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Start a local model
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          nohup ollama serve > /tmp/ollama.log 2>&1 &
+          for i in $(seq 1 45); do
+            curl -sf http://127.0.0.1:11434/api/tags >/dev/null && break
+            sleep 2
+          done
+          ollama pull qwen2.5:7b
+      - run: npm ci
+      - name: Run the crew
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHIFT_HOURS: ${{ inputs.hours }}
+          CYCLE_MINUTES: ${{ inputs.cycle_minutes }}
+        run: node src/shift.mjs
+      - name: Commit the log and the checkpoint
+        run: |
+          git config user.name "FranprzDev"
+          git config user.email "franciscoperezdeveloper@gmail.com"
+          git add state runs
+          git commit -m "run: first half finished $(date -u +%FT%TZ)" || echo "nothing new to commit"
+          git push
+
+  second-half:
+    needs: first-half
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Start a local model
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          nohup ollama serve > /tmp/ollama.log 2>&1 &
+          for i in $(seq 1 45); do
+            curl -sf http://127.0.0.1:11434/api/tags >/dev/null && break
+            sleep 2
+          done
+          ollama pull qwen2.5:7b
+      - run: npm ci
+      - name: Run the crew
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHIFT_HOURS: ${{ inputs.hours }}
+          CYCLE_MINUTES: ${{ inputs.cycle_minutes }}
+        run: node src/shift.mjs
+      - name: Commit the log, the checkpoint and the morning report
+        run: |
+          git config user.name "FranprzDev"
+          git config user.email "franciscoperezdeveloper@gmail.com"
+          git add state runs
+          git commit -m "run: second half finished $(date -u +%FT%TZ)" || echo "nothing new to commit"
+          git push

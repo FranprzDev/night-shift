@@ -1,0 +1,20 @@
+{
+  "name": "night-shift",
+  "version": "1.0.0",
+  "description": "An Omega agent team that triages a repository's issues overnight, built with Tirion for the Night Shift hackathon",
+  "scripts": {
+    "shift": "node src/shift.mjs",
+    "test": "node --test test/pipeline.test.mjs"
+  },
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@future-agi/omega-core": "^1.8.3",
+    "@future-agi/omega-memory": "^1.8.3",
+    "@future-agi/omega-sdk": "^1.8.3"
+  },
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  }
+}

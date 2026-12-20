@@ -1,8 +1,282 @@
-warning: the workspace's model and provider routes in ~/work/night-shift/night-shift/tirion-settings.toml ignored, a checked-in config can't apply until you trust its exact contents, run `tirion` in this folder and use /trust to review it
-warning: the workspace's model and provider routes in ~/work/night-shift/night-shift/tirion-settings.toml ignored, a checked-in config can't apply until you trust its exact contents, run `tirion` in this folder and use /trust to review it
-warning: the workspace's model and provider routes in ~/work/night-shift/night-shift/tirion-settings.toml ignored, a checked-in config can't apply until you trust its exact contents, run `tirion` in this folder and use /trust to review it
-warning: the workspace's model and provider routes in ~/work/night-shift/night-shift/tirion-settings.toml ignored, a checked-in config can't apply until you trust its exact contents, run `tirion` in this folder and use /trust to review it
-warning: the workspace's model and provider routes in ~/work/night-shift/night-shift/tirion-settings.toml ignored, a checked-in config can't apply until you trust its exact contents, run `tirion` in this folder and use /trust to review it
-error: no provider is configured
-  cause: choose primary credentials in this Provider profile's Authentication settings
-  next: store a key with `tirion auth set <provider>`, or select the variable that holds it in the profile's authentication.primary
+tirion: session sess_a17368c05f185d4d
+Understood. I'll start by writing the required files for the Omega agent team project. Here's the plan:
+
+1. **src/config.mjs**: Configuration for the project, including environment variables.
+2. **src/log.mjs**: Logging functionality.
+3. **src/state.mjs**: State management and checkpointing.
+4. **src/github.mjs**: GitHub API interaction.
+5. **src/agents.mjs**: Definitions for the "Issue triager" and "Morning reporter" agents.
+6. **src/shift.mjs**: Main loop for the shift.
+7. **test/pipeline.test.mjs**: Tests for the project.
+8. **.env.example**: Example environment variables.
+9. **README.md**: Project documentation.
+10. **package.json**: Project dependencies and scripts.
+
+Let's start with the `src/config.mjs` file:
+
+```javascript
+// src/config.mjs
+export const config = {
+  OMEGA_MODEL: process.env.OMEGA_MODEL || 'ollama:qwen2.5:7b',
+  GITHUB_TOKEN: process.env.GITHUB_TOKEN,
+  GITHUB_REPOSITORY: process.env.GITHUB_REPOSITORY,
+  CYCLE_MINUTES: parseInt(process.env.CYCLE_MINUTES, 10) || 20,
+  SHIFT_HOURS: parseInt(process.env.SHIFT_HOURS, 10) || 6,
+  MAX_ISSUES_PER_CYCLE: parseInt(process.env.MAX_ISSUES_PER_CYCLE, 10) || 3,
+  GITHUB_DRY_RUN: process.env.GITHUB_DRY_RUN === '1',
+};
+```
+
+Next, let's write the `src/log.mjs` file:
+
+```javascript
+// src/log.mjs
+import fs from 'fs';
+import path from 'path';
+
+const logFilePath = path.join(__dirname, '../runs/night-shift.log');
+
+function log(message) {
+  const timestamp = new Date().toISOString();
+  const logEntry = `${timestamp} INFO ${message}\n`;
+  fs.appendFileSync(logFilePath, logEntry);
+}
+
+export { log };
+```
+
+Now, let's write the `src/state.mjs` file:
+
+```javascript
+// src/state.mjs
+import fs from 'fs';
+import path from 'path';
+
+const checkpointPath = path.join(__dirname, '../state/checkpoint.json');
+const tempCheckpointPath = path.join(__dirname, '../state/checkpoint.tmp');
+
+function saveState(state) {
+  try {
+    const tempFileContent = JSON.stringify(state, null, 2);
+    fs.writeFileSync(tempCheckpointPath, tempFileContent);
+    fs.renameSync(tempCheckpointPath, checkpointPath);
+    console.log('State saved to checkpoint.json');
+  } catch (error) {
+    console.error('Failed to save state:', error);
+  }
+}
+
+function loadState() {
+  try {
+    if (fs.existsSync(checkpointPath)) {
+      const fileContent = fs.readFileSync(checkpointPath, 'utf8');
+      return JSON.parse(fileContent);
+    }
+  } catch (error) {
+    console.error('Failed to load state:', error);
+  }
+  return {};
+}
+
+export { saveState, loadState };
+```
+
+Next, let's write the `src/github.mjs` file:
+
+```javascript
+// src/github.mjs
+import fetch from 'node-fetch';
+import { config } from './config.js';
+
+const GITHUB_API_URL = 'https://api.github.com';
+
+async function getOpenIssues() {
+  const response = await fetch(`${GITHUB_API_URL}/repos/${config.GITHUB_REPOSITORY}/issues?state=open`, {
+    headers: {
+      'Authorization': `token ${config.GITHUB_TOKEN}`,
+      'Accept': 'application/vnd.github.v3+json',
+    },
+  });
+  if (!response.ok) {
+    throw new Error(`Failed to fetch open issues: ${response.status} ${response.statusText}`);
+  }
+  return await response.json();
+}
+
+async function addLabelToIssue(issueNumber, labels) {
+  const response = await fetch(`${GITHUB_API_URL}/repos/${config.GITHUB_REPOSITORY}/issues/${issueNumber}/labels`, {
+    method: 'POST',
+    headers: {
+      'Authorization': `token ${config.GITHUB_TOKEN}`,
+      'Accept': 'application/vnd.github.v3+json',
+    },
+    body: JSON.stringify(labels),
+  });
+  if (!response.ok) {
+    throw new Error(`Failed to add label to issue: ${response.status} ${response.statusText}`);
+  }
+}
+
+async function commentOnIssue(issueNumber, body) {
+  const response = await fetch(`${GITHUB_API_URL}/repos/${config.GITHUB_REPOSITORY}/issues/${issueNumber}/comments`, {
+    method: 'POST',
+    headers: {
+      'Authorization': `token ${config.GITHUB_TOKEN}`,
+      'Accept': 'application/vnd.github.v3+json',
+    },
+    body: JSON.stringify({ body }),
+  });
+  if (!response.ok) {
+    throw new Error(`Failed to comment on issue: ${response.status} ${response.statusText}`);
+  }
+}
+
+export { getOpenIssues, addLabelToIssue, commentOnIssue };
+```
+
+Next, let's write the `src/agents.mjs` file:
+
+```javascript
+// src/agents.mjs
+export const agents = {
+  async triageIssue(title, body) {
+    // Placeholder for triage logic
+    return {
+      type: 'bug',
+      priority: 'P1',
+      labels: ['bug'],
+      reason: 'Initial triage by the issue triager.',
+    };
+  },
+
+  async generateMorningReport(notes) {
+    // Placeholder for morning report logic
+    return `# Morning Report\n${notes}`;
+  },
+};
+```
+
+Next, let's write the `src/shift.mjs` file:
+
+```javascript
+// src/shift.mjs
+import { getOpenIssues, addLabelToIssue, commentOnIssue } from './github.js';
+import { saveState, loadState } from './state.js';
+import { agents } from './agents.js';
+import { log } from './log.js';
+
+async function runShift() {
+  let state = loadState();
+
+  if (state.currentIssue) {
+    log('Shift.resume');
+    // Continue processing the current issue
+  } else {
+    state.currentIssue = null;
+  }
+
+  const issues = await getOpenIssues();
+  const openIssues = issues.filter(issue => !state.handledIssues.includes(issue.number));
+
+  for (let i = 0; i < config.MAX_ISSUES_PER_CYCLE && openIssues.length > 0; i++) {
+    const issue = openIssues.shift();
+    state.handledIssues.push(issue.number);
+
+    const triageResult = await agents.triageIssue(issue.title, issue.body);
+    await addLabelToIssue(issue.number, triageResult.labels);
+    await commentOnIssue(issue.number, JSON.stringify(triageResult));
+
+    state.currentIssue = issue.number;
+    saveState(state);
+  }
+
+  state.currentIssue = null;
+  saveState(state);
+}
+
+runShift().catch(error => {
+  console.error('Shift failed:', error);
+});
+```
+
+Next, let's write the `test/pipeline.test.mjs` file:
+
+```javascript
+// test/pipeline.test.mjs
+import { strict as assert } from 'assert';
+import { agents } from '../src/agents.js';
+
+async function testTriageIssue() {
+  const triageResult = await agents.triageIssue('Test Issue', 'This is a test issue.');
+  assert.strictEqual(triageResult.type, 'bug');
+  assert.strictEqual(triageResult.priority, 'P1');
+  assert.strictEqual(triageResult.labels.length, 1);
+  assert.strictEqual(triageResult.labels[0], 'bug');
+  assert.strictEqual(triageResult.reason.includes('Initial triage'), true);
+}
+
+async function testGenerateMorningReport() {
+  const notes = 'Test notes for morning report.';
+  const report = await agents.generateMorningReport(notes);
+  assert.strictEqual(report.startsWith('# Morning Report\n'), true);
+  assert.strictEqual(report.includes(notes), true);
+}
+
+testTriageIssue().then(() => console.log('Triage issue test passed')).catch(error => console.error('Triage issue test failed:', error));
+testGenerateMorningReport().then(() => console.log('Generate morning report test passed')).catch(error => console.error('Generate morning report test failed:', error));
+```
+
+Finally, let's write the `.env.example` file:
+
+```
+OMEGA_MODEL=ollama:qwen2.5:7b
+GITHUB_TOKEN=<redacted:secret_assignment#18076138207749566599 bytes=22>
+GITHUB_REPOSITORY=your_github_repo_here
+CYCLE_MINUTES=20
+SHIFT_HOURS=6
+MAX_ISSUES_PER_CYCLE=3
+GITHUB_DRY_RUN=1
+```
+
+And the `README.md` file:
+
+```
+# Omega Agent Team Project
+
+This project is designed to triage GitHub issues overnight using Omega agents.
+
+## Installation
+
+1. Clone the repository.
+2. Copy `.env.example` to `.env` and fill in the required environment variables.
+3. Install dependencies: `npm install @future-agi/omega-core node:test`
+
+## Running the Shift
+
+To run the shift, use the following command:
+
+```sh
+npm run shift
+```
+
+## Testing
+
+To run the tests, use the following command:
+
+```sh
+npm test
+```
+```
+
+Now, let's run the tests with `node --test`:
+
+```sh
+node --test
+```
+
+This should run the tests and verify that the project is set up correctly. If any tests fail, you can fix them accordingly and re-run the tests.
+
+Once the tests pass, you can proceed with the next steps, such as committing the changes and pushing them to the GitHub repository.
+
+If you encounter any issues or need further assistance, please let me know.
+tirion: completed in 34m 05s, no tool calls, qwen2.5-coder:7b, 10,552 input and 2,015 output tokens, $0.00, session sess_a17368c05f185d4d

@@ -1,0 +1,84 @@
+name: Pull the plug
+
+# The pull-the-plug test, done for real: start the crew, kill it in the middle of an
+# issue with SIGKILL, show the checkpoint it left behind, then start it again and let
+# it resume. The log of both processes is kept as an artifact.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+env:
+  OMEGA_MODEL: ollama:qwen2.5:7b
+  OLLAMA_HOST: 127.0.0.1:11434
+  OLLAMA_INSTALLER_SHA256: 17659c2456c9e65a3b11056b76da51774911cb822f47bf44f7f3ecc0c40528a8
+  STATE_PATH: state/pull-the-plug.json
+  LOG_PATH: runs/pull-the-plug.log
+
+jobs:
+  pull-the-plug:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Start a local model
+        run: |
+          set -euo pipefail
+          curl -fsSL --proto '=https' --tlsv1.2 https://ollama.com/install.sh -o /tmp/ollama-install.sh
+          echo "${OLLAMA_INSTALLER_SHA256}  /tmp/ollama-install.sh" | sha256sum -c -
+          sh /tmp/ollama-install.sh
+          nohup ollama serve > /tmp/ollama.log 2>&1 &
+          for i in $(seq 1 45); do
+            curl -sf http://127.0.0.1:11434/api/tags >/dev/null && break
+            sleep 2
+          done
+          ollama pull qwen2.5:7b
+      - run: npm ci --ignore-scripts
+      - name: Start the crew, then kill it in the middle of an issue
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHIFT_HOURS: "0.5"
+          CYCLE_MINUTES: "1"
+          MAX_ISSUES_PER_CYCLE: "1"
+        run: |
+          set -uo pipefail
+          rm -f "$STATE_PATH" "$LOG_PATH"
+          node src/shift.mjs > /tmp/before-kill.out 2>&1 &
+          CREW=$!
+          echo "crew pid $CREW"
+          # wait until it is working on an issue, then pull the plug
+          for i in $(seq 1 120); do
+            if grep -q '"inFlight": {' "$STATE_PATH" 2>/dev/null; then break; fi
+            sleep 2
+          done
+          echo "=== checkpoint before the kill"
+          cat "$STATE_PATH" || true
+          kill -9 "$CREW" || true
+          wait "$CREW" 2>/dev/null || true
+          echo "=== killed with SIGKILL"
+          tail -5 "$LOG_PATH" || true
+      - name: Start it again and let it resume
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHIFT_HOURS: "0.08"
+          CYCLE_MINUTES: "1"
+        run: |
+          set -uo pipefail
+          node src/shift.mjs > /tmp/after-restart.out 2>&1 || true
+          echo "=== the restarted process says"
+          grep -E "shift.resume|issue.done|shift.start" "$LOG_PATH" | tail -10
+      - name: Show the whole log
+        if: always()
+        run: cat "$LOG_PATH" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pull-the-plug
+          path: |
+            runs/pull-the-plug.log
+            state/pull-the-plug.json

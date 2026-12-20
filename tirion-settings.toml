@@ -1,0 +1,10 @@
+[provider_profiles.ollama]
+authentication = { primary = { source = "none" } }
+base_url = "http://localhost:11434/api"
+
+[model_profiles.local]
+provider_profile = "ollama"
+base_model = "qwen2.5-coder:7b"
+
+[roles]
+build = "local"

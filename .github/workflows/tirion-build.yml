@@ -33,7 +33,8 @@ jobs:
           tirion --version
       - name: Point Tirion at the local model
         run: |
-          cat > tirion-settings.toml <<'TOML'
+          mkdir -p "$HOME/.tirion/config"
+          cat > "$HOME/.tirion/config/user-settings.toml" <<'TOML'
           [provider_profiles.ollama]
           authentication = { primary = { source = "none" } }
           base_url = "http://localhost:11434/api"
@@ -45,6 +46,8 @@ jobs:
           [roles]
           build = "local"
           TOML
+          export PATH="$HOME/.local/bin:$PATH"
+          tirion config validate
       - name: Let Tirion build it
         run: |
           export PATH="$HOME/.local/bin:$PATH"

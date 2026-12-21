@@ -60,10 +60,12 @@ jobs:
           git config user.email "franciscoperezdeveloper@gmail.com"
           git add state runs
           git commit -m "run: first half finished $(date -u +%FT%TZ)" || echo "nothing new to commit"
+          pushed=0
           for i in 1 2 3; do
-            git pull --rebase --autostash origin main && git push && break
+            if git pull --rebase --autostash origin main && git push; then pushed=1; break; fi
             sleep 5
           done
+          test "$pushed" = "1" || { echo "::error::the log could not be pushed"; exit 1; }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -84,6 +86,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Start from the checkpoint the first half left
+        run: |
+          git pull --rebase --autostash origin main
+          test -f state/checkpoint.json && echo "checkpoint found: $(python3 -c 'import json;d=json.load(open("state/checkpoint.json"));print(len(d.get("processed",[])),"issues already handled")')" || echo "no checkpoint yet"
       - name: Start a local model
         run: |
           set -euo pipefail
@@ -109,10 +115,12 @@ jobs:
           git config user.email "franciscoperezdeveloper@gmail.com"
           git add state runs
           git commit -m "run: second half finished $(date -u +%FT%TZ)" || echo "nothing new to commit"
+          pushed=0
           for i in 1 2 3; do
-            git pull --rebase --autostash origin main && git push && break
+            if git pull --rebase --autostash origin main && git push; then pushed=1; break; fi
             sleep 5
           done
+          test "$pushed" = "1" || { echo "::error::the log could not be pushed"; exit 1; }
       - uses: actions/upload-artifact@v4
         if: always()
         with:

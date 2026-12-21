@@ -1,6 +1,10 @@
 {
   "version": 1,
+<<<<<<< HEAD
   "startedAt": "2026-12-20T17:36:30.463Z",
+=======
+  "startedAt": "2026-12-20T20:44:48.305Z",
+>>>>>>> 4d6b809 (run: second half finished 2026-12-20T23:51:24Z)
   "cycle": 10,
   "processed": [
     10,
@@ -12,15 +16,30 @@
     4,
     3,
     2,
+<<<<<<< HEAD
     1
   ],
   "inFlight": null,
   "lastRunAt": "2026-12-20T20:38:01.460Z",
+=======
+    20,
+    19,
+    18,
+    17,
+    16,
+    15,
+    14,
+    1
+  ],
+  "inFlight": null,
+  "lastRunAt": "2026-12-20T23:47:56.820Z",
+>>>>>>> 4d6b809 (run: second half finished 2026-12-20T23:51:24Z)
   "resumed": 0,
   "handled": [
     {
       "number": 10,
       "title": "The triager never sees the labels a human already put on the issue",
+<<<<<<< HEAD
       "type": "feature",
       "priority": "P3",
       "labels": [
@@ -30,11 +49,23 @@
         "improvement"
       ],
       "at": "2026-12-20T17:36:43.490Z"
+=======
+      "type": "docs",
+      "priority": "P3",
+      "labels": [
+        "docs",
+        "p3",
+        "documentation",
+        "triage"
+      ],
+      "at": "2026-12-20T20:45:03.411Z"
+>>>>>>> 4d6b809 (run: second half finished 2026-12-20T23:51:24Z)
     },
     {
       "number": 9,
       "title": "The workflow cannot be tried without touching real issues",
       "type": "feature",
+<<<<<<< HEAD
       "priority": "P3",
       "labels": [
         "feature",
@@ -43,11 +74,22 @@
         "dry-run"
       ],
       "at": "2026-12-20T17:36:49.583Z"
+=======
+      "priority": "P2",
+      "labels": [
+        "feature",
+        "p2",
+        "workflow",
+        "dry-run"
+      ],
+      "at": "2026-12-20T20:45:11.533Z"
+>>>>>>> 4d6b809 (run: second half finished 2026-12-20T23:51:24Z)
     },
     {
       "number": 8,
       "title": "The comment body is hardcoded in English",
       "type": "feature",
+<<<<<<< HEAD
       "priority": "P3",
       "labels": [
         "feature",
@@ -56,6 +98,16 @@
         "triage"
       ],
       "at": "2026-12-20T17:36:55.427Z"
+=======
+      "priority": "P2",
+      "labels": [
+        "feature",
+        "p2",
+        "translation",
+        "i18n"
+      ],
+      "at": "2026-12-20T20:45:20.618Z"
+>>>>>>> 4d6b809 (run: second half finished 2026-12-20T23:51:24Z)
     },
     {
       "number": 7,
@@ -64,9 +116,16 @@
       "priority": "P2",
       "labels": [
         "bug",
+<<<<<<< HEAD
         "p2"
       ],
       "at": "2026-12-20T17:57:07.359Z"
+=======
+        "p2",
+        "workaround"
+      ],
+      "at": "2026-12-20T21:05:36.882Z"
+>>>>>>> 4d6b809 (run: second half finished 2026-12-20T23:51:24Z)
     },
     {
       "number": 6,
@@ -79,7 +138,11 @@
         "status",
         "shift"
       ],
+<<<<<<< HEAD
       "at": "2026-12-20T17:57:15.177Z"
+=======
+      "at": "2026-12-20T21:05:44.890Z"
+>>>>>>> 4d6b809 (run: second half finished 2026-12-20T23:51:24Z)
     },
     {
       "number": 5,
@@ -88,15 +151,22 @@
       "priority": "P2",
       "labels": [
         "bug",
+<<<<<<< HEAD
         "p2",
         "report"
       ],
       "at": "2026-12-20T17:57:21.228Z"
+=======
+        "p2"
+      ],
+      "at": "2026-12-20T21:05:52.674Z"
+>>>>>>> 4d6b809 (run: second half finished 2026-12-20T23:51:24Z)
     },
     {
       "number": 4,
       "title": "An issue the model cannot read is retried every cycle forever",
       "type": "bug",
+<<<<<<< HEAD
       "priority": "P2",
       "labels": [
         "bug",
@@ -105,6 +175,15 @@
         "processing"
       ],
       "at": "2026-12-20T18:17:34.254Z"
+=======
+      "priority": "P1",
+      "labels": [
+        "bug",
+        "p1",
+        "workaround"
+      ],
+      "at": "2026-12-20T21:26:07.936Z"
+>>>>>>> 4d6b809 (run: second half finished 2026-12-20T23:51:24Z)
     },
     {
       "number": 3,
@@ -114,9 +193,16 @@
       "labels": [
         "feature",
         "p2",
+<<<<<<< HEAD
         "log-rotation"
       ],
       "at": "2026-12-20T18:17:40.198Z"
+=======
+        "logging",
+        "improvement"
+      ],
+      "at": "2026-12-20T21:26:18.407Z"
+>>>>>>> 4d6b809 (run: second half finished 2026-12-20T23:51:24Z)
     },
     {
       "number": 2,
@@ -127,7 +213,96 @@
         "feature",
         "p3"
       ],
+<<<<<<< HEAD
       "at": "2026-12-20T18:17:45.624Z"
+=======
+      "at": "2026-12-20T21:26:26.349Z"
+    },
+    {
+      "number": 20,
+      "title": "The README does not say how to read the checkpoint",
+      "type": "docs",
+      "priority": "P3",
+      "labels": [
+        "docs",
+        "p3",
+        "documentation"
+      ],
+      "at": "2026-12-20T21:46:40.072Z"
+    },
+    {
+      "number": 19,
+      "title": "There is no cap on how many issues a shift can touch",
+      "type": "feature",
+      "priority": "P2",
+      "labels": [
+        "feature",
+        "p2",
+        "limit",
+        "shift"
+      ],
+      "at": "2026-12-20T21:46:49.442Z"
+    },
+    {
+      "number": 18,
+      "title": "The workflow pulls a 4.7 GB model on every job",
+      "type": "bug",
+      "priority": "P2",
+      "labels": [
+        "bug",
+        "p2",
+        "performance"
+      ],
+      "at": "2026-12-20T21:46:58.667Z"
+    },
+    {
+      "number": 17,
+      "title": "Nothing tells a careful label from a guess",
+      "type": "question",
+      "priority": "P3",
+      "labels": [
+        "question",
+        "p3",
+        "process"
+      ],
+      "at": "2026-12-20T22:07:12.530Z"
+    },
+    {
+      "number": 16,
+      "title": "The morning report is written even when the shift handled nothing",
+      "type": "bug",
+      "priority": "P2",
+      "labels": [
+        "bug",
+        "p2",
+        "report"
+      ],
+      "at": "2026-12-20T22:07:20.371Z"
+    },
+    {
+      "number": 15,
+      "title": "A cycle that throws leaves the next cycle with no explanation",
+      "type": "bug",
+      "priority": "P2",
+      "labels": [
+        "bug",
+        "p2",
+        "bugfix"
+      ],
+      "at": "2026-12-20T22:07:29.822Z"
+    },
+    {
+      "number": 14,
+      "title": "The crew has no idea what it did yesterday",
+      "type": "feature",
+      "priority": "P2",
+      "labels": [
+        "feature",
+        "p2",
+        "improvement"
+      ],
+      "at": "2026-12-20T22:27:44.330Z"
+>>>>>>> 4d6b809 (run: second half finished 2026-12-20T23:51:24Z)
     },
     {
       "number": 1,
@@ -137,9 +312,16 @@
       "labels": [
         "bug",
         "p2",
+<<<<<<< HEAD
         "workaround"
       ],
       "at": "2026-12-20T18:37:58.574Z"
+=======
+        "api",
+        "retry"
+      ],
+      "at": "2026-12-20T22:27:55.234Z"
+>>>>>>> 4d6b809 (run: second half finished 2026-12-20T23:51:24Z)
     }
   ]
 }
